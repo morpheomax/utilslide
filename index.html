@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-neutral-950">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rotador Comercial | Fitflow</title>
+
+    <!-- TailwindCSS (prototipo rápido) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="./logo.png" />
+
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+      .viewer-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .viewer-layer > iframe,
+      .viewer-layer > img {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        object-fit: contain;
+        background: #111;
+      }
+      .fade {
+        transition: opacity 450ms ease;
+      }
+
+      /* Toast mínimo */
+      #toast {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(20, 20, 20, 0.9);
+        border: 1px solid #2a2a2a;
+        color: #e5e5e5;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        border-radius: 0.5rem;
+        z-index: 50;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body class="h-full text-neutral-100">
+    <!-- NAV -->
+    <nav
+      id="navbar"
+      class="w-full bg-neutral-900/70 backdrop-blur sticky top-0 z-30 border-b border-neutral-800"
+    >
+      <div class="mx-auto max-w-7xl px-4 py-3 flex items-center gap-3">
+        <img
+          src="./logo.png"
+          alt="Logo"
+          class="h-8 w-auto"
+          onerror="this.style.display='none'"
+        />
+        <span class="text-sm md:text-base font-medium text-neutral-200"
+          >Rotador Comercial</span
+        >
+
+        <div class="ml-auto flex items-center gap-2">
+          <button
+            id="btnStart"
+            class="px-3 py-1.5 text-xs rounded-lg bg-emerald-700 hover:bg-emerald-600"
+          >
+            Iniciar
+          </button>
+          <button
+            id="btnStop"
+            class="px-3 py-1.5 text-xs rounded-lg bg-rose-700 hover:bg-rose-600 hidden"
+          >
+            Detener
+          </button>
+          <button
+            id="btnNext"
+            class="px-3 py-1.5 text-xs rounded-lg bg-neutral-800 border border-neutral-700 hover:bg-neutral-700"
+          >
+            Siguiente
+          </button>
+          <button
+            id="btnFullscreen"
+            class="px-3 py-1.5 text-xs rounded-lg bg-neutral-800 border border-neutral-700 hover:bg-neutral-700"
+          >
+            Pantalla completa
+          </button>
+          <button
+            id="btnSettings"
+            class="px-3 py-1.5 text-xs rounded-lg bg-sky-700 hover:bg-sky-600"
+          >
+            Configuración
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- STAGE -->
+    <main id="stage" class="relative w-full h-[calc(100vh-4.25rem)]">
+      <!-- Capas para cross-fade -->
+      <div id="layerA" class="viewer-layer fade opacity-100"></div>
+      <div
+        id="layerB"
+        class="viewer-layer fade opacity-0 pointer-events-none"
+      ></div>
+
+      <!-- Overlays -->
+      <div
+        class="absolute left-4 bottom-4 z-20 text-xs px-2 py-1.5 rounded bg-neutral-900/70 border border-neutral-800"
+      >
+        <span id="badgeIndex">1/1</span> · <span id="badgeTitle">—</span> ·
+        Siguiente en
+        <span id="countdown">00:00</span>
+      </div>
+
+      <div
+        id="clock"
+        class="absolute right-4 bottom-4 z-20 text-xs px-2 py-1.5 rounded bg-neutral-900/70 border border-neutral-800 hidden"
+      >
+        <span id="clockNow">--:--</span>
+      </div>
+    </main>
+
+    <!-- SETTINGS DRAWER -->
+    <section
+      id="drawer"
+      class="fixed top-0 right-0 h-full w-full sm:w-[32rem] bg-neutral-950 border-l border-neutral-800 z-40 translate-x-full transition-transform duration-300"
+    >
+      <div class="h-full flex flex-col">
+        <header
+          class="px-4 py-3 border-b border-neutral-800 flex items-center gap-2"
+        >
+          <h2 class="text-sm font-semibold">Configuración del Rotador</h2>
+          <button
+            id="btnSave"
+            class="ml-auto px-3 py-1.5 text-xs rounded bg-emerald-700 hover:bg-emerald-600"
+          >
+            Guardar
+          </button>
+          <button
+            id="btnCloseDrawer"
+            class="px-3 py-1.5 text-xs rounded bg-neutral-800 hover:bg-neutral-700"
+          >
+            Cerrar
+          </button>
+        </header>
+
+        <div class="p-4 overflow-y-auto space-y-6">
+          <!-- General -->
+          <div class="space-y-3">
+            <h3 class="text-xs uppercase tracking-wider text-neutral-400">
+              General
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs">
+                Alternar cada (segundos)
+                <input
+                  id="inpDuration"
+                  type="number"
+                  min="5"
+                  step="5"
+                  class="mt-1 w-full rounded bg-neutral-900 border border-neutral-800 px-2 py-1.5 text-sm"
+                />
+              </label>
+              <label class="text-xs">
+                Animación
+                <select
+                  id="selAnim"
+                  class="mt-1 w-full rounded bg-neutral-900 border border-neutral-800 px-2 py-1.5 text-sm"
+                >
+                  <option value="fade">Fade</option>
+                  <option value="none">Sin animación</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs flex items-center gap-2">
+                <input
+                  id="chkRefreshOnSwitch"
+                  type="checkbox"
+                  class="accent-sky-500"
+                />
+                <span>Refrescar al cambiar</span>
+              </label>
+              <label class="text-xs flex items-center gap-2">
+                <input
+                  id="chkShowClock"
+                  type="checkbox"
+                  class="accent-sky-500"
+                />
+                <span>Mostrar reloj</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <label class="text-xs flex items-center gap-2 col-span-2">
+                <input
+                  id="chkAutoRefresh"
+                  type="checkbox"
+                  class="accent-sky-500"
+                />
+                <span>Auto-refresh periódico (suave)</span>
+              </label>
+              <label class="text-xs">
+                Cada (min)
+                <input
+                  id="inpAutoRefreshMin"
+                  type="number"
+                  min="1"
+                  step="1"
+                  class="mt-1 w-full rounded bg-neutral-900 border border-neutral-800 px-2 py-1.5 text-sm"
+                />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <label class="text-xs flex items-center gap-2 col-span-2">
+                <input
+                  id="chkHardRefresh"
+                  type="checkbox"
+                  class="accent-rose-500"
+                />
+                <span>Hard refresh (recargar toda la web)</span>
+              </label>
+              <label class="text-xs">
+                Cada (min)
+                <input
+                  id="inpHardRefreshMin"
+                  type="number"
+                  min="5"
+                  step="5"
+                  class="mt-1 w-full rounded bg-neutral-900 border border-neutral-800 px-2 py-1.5 text-sm"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Items -->
+          <div class="space-y-3">
+            <div class="flex items-center">
+              <h3 class="text-xs uppercase tracking-wider text-neutral-400">
+                Items (máx. 5)
+              </h3>
+              <button
+                id="btnAddItem"
+                class="ml-auto text-xs px-2 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600"
+              >
+                + Agregar
+              </button>
+            </div>
+            <div id="itemsList" class="space-y-3"></div>
+          </div>
+
+          <!-- Import/Export -->
+          <div class="space-y-2">
+            <h3 class="text-xs uppercase tracking-wider text-neutral-400">
+              Importar / Exportar
+            </h3>
+            <div class="flex gap-2">
+              <button
+                id="btnExport"
+                class="text-xs px-3 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700"
+              >
+                Exportar JSON
+              </button>
+              <label
+                class="text-xs px-3 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700 cursor-pointer"
+              >
+                Importar JSON
+                <input
+                  id="inpImport"
+                  type="file"
+                  accept="application/json"
+                  class="hidden"
+                />
+              </label>
+              <button
+                id="btnReset"
+                class="ml-auto text-xs px-3 py-1.5 rounded bg-rose-800 hover:bg-rose-700"
+              >
+                Restablecer
+              </button>
+            </div>
+            <p class="text-[11px] text-neutral-400">
+              Nota: Imágenes subidas se guardan como DataURL en localStorage
+              (límite ~5–10MB del navegador). Preferir links cuando sea posible.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
