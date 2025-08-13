@@ -3,56 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Rotador Comercial | Fitflow</title>
+    <title>Slider web - Innext</title>
 
     <!-- TailwindCSS (prototipo rápido) -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
     <link rel="icon" href="./logo.png" />
-
-    <style>
-      html,
-      body {
-        height: 100%;
-      }
-      .viewer-layer {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      .viewer-layer > iframe,
-      .viewer-layer > img {
-        width: 100%;
-        height: 100%;
-        border: 0;
-        object-fit: contain;
-        background: #111;
-      }
-      .fade {
-        transition: opacity 450ms ease;
-      }
-
-      /* Toast mínimo */
-      #toast {
-        position: fixed;
-        bottom: 1rem;
-        left: 50%;
-        transform: translateX(-50%);
-        background: rgba(20, 20, 20, 0.9);
-        border: 1px solid #2a2a2a;
-        color: #e5e5e5;
-        padding: 0.5rem 0.75rem;
-        font-size: 0.8rem;
-        border-radius: 0.5rem;
-        z-index: 50;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-      }
-      #toast.show {
-        opacity: 1;
-      }
-    </style>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body class="h-full text-neutral-100">
     <!-- NAV -->
@@ -305,6 +262,6 @@
     <!-- Toast -->
     <div id="toast" role="status" aria-live="polite"></div>
 
-    <script src="./app.js"></script>
+    <script type="module" src="./js/main.js"></script>
   </body>
 </html>

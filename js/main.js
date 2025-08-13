@@ -44,12 +44,11 @@ viewer.init(dom);
 timers.init(dom);
 
 // ---------- UI: Drawer ----------
-function openDrawer(){ drawer.style.transform = "translateX(0%)"; syncFormFromConfig(); }
-function closeDrawer(){ drawer.style.transform = "translateX(100%)"; }
+function openDrawer(){ dom.drawer.style.transform = "translateX(0%)"; syncFormFromConfig(); }
+function closeDrawer(){ dom.drawer.style.transform = "translateX(100%)"; }
 
-
-btnSettings.addEventListener("click", openDrawer);
-btnCloseDrawer.addEventListener("click", closeDrawer);
+dom.btnSettings.addEventListener("click", openDrawer);
+dom.btnCloseDrawer.addEventListener("click", closeDrawer);
 dom.btnSave.addEventListener("click", () => { syncConfigFromForm(); saveConfig(); showToast("Guardado"); });
 
 // ---------- UI: Start/Stop/Next/Fullscreen ----------
